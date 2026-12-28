@@ -12,6 +12,8 @@ if (!banco) throw new Error("O build não contém o banco DB.");
 config.name = "descobridor-site";
 config.workers_dev = true;
 config.vars = { ...config.vars, HOSPEDAGEM: "cloudflare" };
+// Freio de tentativas de login por endereço de rede.
+config.ratelimits = [{ name: "LIMITE_CONTA", namespace_id: "1001", simple: { limit: 12, period: 60 } }];
 banco.database_name = "descobridor-site";
 banco.database_id = databaseId;
 banco.migrations_dir = "../../drizzle";

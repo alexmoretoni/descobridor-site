@@ -8,6 +8,8 @@ Esta publicação é separada do site que está no ChatGPT Sites. Contas, pedido
 2. Em <https://dash.cloudflare.com/profile/api-tokens>, crie um token com o modelo **Edit Cloudflare Workers** e acrescente a permissão **Account > D1 > Edit**.
 3. No GitHub, em **Settings > Secrets and variables > Actions**, crie `CLOUDFLARE_API_TOKEN` (o token) e `CLOUDFLARE_ACCOUNT_ID` (o identificador da conta, visível em Workers & Pages).
 
+4. Para o acesso de administrador, crie também `ADMIN_EMAIL` (seu e-mail) e `ADMIN_CODIGO` (um código secreto de pelo menos 20 caracteres, criado por você).
+
 Não cole o token em conversas nem em arquivos do repositório.
 
 ## O que a publicação faz
@@ -16,7 +18,9 @@ O workflow **Publicar na Cloudflare** testa, monta, cria o banco D1 `descobridor
 
 ## Diferenças em relação ao ChatGPT Sites
 
-- **Login:** a identificação vinha de cabeçalhos do ChatGPT Sites. Aqui eles são descartados (`lib/hospedagem.ts`), e `/cliente` e `/admin` levam a `/acesso`, que avisa que o login está em preparação.
+- **Login:** clientes entram com e-mail e senha em `/entrar`. A identificação por cabeçalhos do ChatGPT Sites é descartada (`lib/hospedagem.ts`).
+- **Administração:** abra `/entrar?modo=admin` e informe o e-mail de `ADMIN_EMAIL` e o código de `ADMIN_CODIGO`. Depois, `/admin` pede uma segunda senha, criada no primeiro acesso. A mesma página recupera o acesso se as senhas forem perdidas; trocar `ADMIN_CODIGO` e publicar de novo invalida o código antigo.
+- **Senha esquecida:** o e-mail do cadastro não é confirmado e o site ainda não envia mensagens. O cliente pede ajuda pelo WhatsApp, e a administração cria um link de uso único em **Clientes**, depois de confirmar o telefone cadastrado.
 - **Pagamento:** ainda não existe. O pedido é salvo e segue pelo WhatsApp.
 - **Conteúdo:** as páginas públicas foram copiadas do site no ar em 28/12/2026. Da página de privacidade saíram os trechos sobre Mercado Pago, votos e avaliações, que não existem nesta versão; reponha o de pagamento quando ele voltar.
 - **Análise:** os identificadores do Google ficaram em branco para não misturar as visitas dos dois sites.

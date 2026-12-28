@@ -6,7 +6,7 @@ const PROJECT='f5e7479f8e531809a99403ea0d4732d3080a54fc';
 type Decision='accepted'|'rejected'|null;
 type SmartlookFn=((command:string,...args:unknown[])=>void)&{api?:unknown[][]};
 declare global {interface Window {smartlook?:SmartlookFn;__descobridorSmartlookInitialized?:boolean}}
-const restricted=/^\/(admin|cliente|checkout|pedido|pedidos|pagamento|login|cadastro|conta|api)(\/|$)/i;
+const restricted=/^\/(admin|cliente|checkout|pedido|pedidos|pagamento|login|entrar|nova-senha|cadastro|conta|api)(\/|$)/i;
 const sensitiveSelector=[
  'form','#searchform','#query','.modal','[role="dialog"]','[aria-modal="true"]',
  '[id*="checkout" i]','[class*="checkout" i]','[id*="pedido" i]','[class*="pedido" i]',

@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
 export const orders = sqliteTable('orders', {
  id: text('id').primaryKey(), userId: text('user_id'), idempotencyKey: text('idempotency_key').notNull().unique(),
  name: text('name').notNull(), phone: text('phone').notNull(), email: text('email').notNull(),
@@ -15,3 +15,6 @@ export const packages = sqliteTable('packages',{kind:text('kind').notNull().defa
 export const customers=sqliteTable('customers',{id:text('id').primaryKey(),userId:text('user_id'),name:text('name').notNull(),email:text('email').notNull().default(''),phone:text('phone').notNull().default(''),address:text('address').notNull().default(''),notes:text('notes').notNull().default(''),createdAt:text('created_at').notNull(),updatedAt:text('updated_at').notNull()});
 export const auditLogs=sqliteTable('audit_logs',{id:text('id').primaryKey(),actorId:text('actor_id').notNull(),action:text('action').notNull(),recordId:text('record_id').notNull(),createdAt:text('created_at').notNull()});
 export const adminSecurity=sqliteTable('admin_security',{userId:text('user_id').primaryKey(),salt:text('salt').notNull(),passwordHash:text('password_hash').notNull(),version:text('version').notNull(),failedAttempts:integer('failed_attempts').notNull().default(0),lockedUntil:text('locked_until'),updatedAt:text('updated_at').notNull()});
+export const accounts=sqliteTable('accounts',{id:text('id').primaryKey(),email:text('email').notNull().unique(),name:text('name').notNull(),phone:text('phone').notNull().default(''),salt:text('salt').notNull(),passwordHash:text('password_hash').notNull(),admin:integer('admin').notNull().default(0),failedAttempts:integer('failed_attempts').notNull().default(0),lockedUntil:text('locked_until'),consentAt:text('consent_at').notNull(),createdAt:text('created_at').notNull(),updatedAt:text('updated_at').notNull()});
+export const accountSessions=sqliteTable('account_sessions',{tokenHash:text('token_hash').primaryKey(),accountId:text('account_id').notNull(),expiresAt:text('expires_at').notNull(),createdAt:text('created_at').notNull()},table=>[index('account_sessions_account').on(table.accountId)]);
+export const passwordResets=sqliteTable('password_resets',{tokenHash:text('token_hash').primaryKey(),accountId:text('account_id').notNull(),expiresAt:text('expires_at').notNull(),createdAt:text('created_at').notNull()});

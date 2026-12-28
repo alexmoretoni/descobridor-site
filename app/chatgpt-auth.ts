@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { contaAtual, ehAdmin, idDoUsuario } from "./contas";
 import { foraDoChatGPTSites } from "../lib/hospedagem";
 
 export type ChatGPTUser = {
@@ -7,6 +8,8 @@ export type ChatGPTUser = {
   displayName: string;
   email: string;
   fullName: string | null;
+  /** Presente só nas contas com e-mail e senha do próprio site. */
+  admin?: boolean;
 };
 
 const USER_ID_HEADER = "oai-authenticated-user-id";
@@ -20,6 +23,11 @@ const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
+  const conta = await contaAtual();
+  if (conta) {
+    return { userId: idDoUsuario(conta), displayName: conta.name, email: conta.email, fullName: conta.name, admin: ehAdmin(conta) };
+  }
+
   const requestHeaders = await headers();
   // Fora do ChatGPT Sites ninguém garante estes cabeçalhos: qualquer visitante poderia forjá-los.
   if (foraDoChatGPTSites(requestHeaders.get("host"))) return null;
@@ -48,7 +56,7 @@ export async function requireChatGPTUser(
   const user = await getChatGPTUser();
   if (user) return user;
 
-  if (foraDoChatGPTSites((await headers()).get("host"))) redirect("/acesso");
+  if (foraDoChatGPTSites((await headers()).get("host"))) redirect(`/entrar?volta=${encodeURIComponent(safeRelativeReturnPath(returnTo))}`);
   redirect(chatGPTSignInPath(returnTo));
 }
 

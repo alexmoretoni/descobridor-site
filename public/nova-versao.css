@@ -225,6 +225,7 @@ details:not(.navdrop):not(.ep-more):last-child{border-bottom:2px solid var(--lin
  .live-delivery-row{grid-template-columns:minmax(0,1fr)}.siteheader .logo{font-size:22px}.siteheader .headerinner{gap:10px}
 }
 
+.registration-gate label.registration-password{grid-column:1/-1}.registration-copy a{color:var(--ink);font-weight:600;text-decoration:underline}
 /* Correções de herança: regras antigas de header, nav e details */
 .ep-hero{height:auto;min-height:0;backdrop-filter:none;border-bottom:0}.ep-index nav,.posttoc nav{display:block}
 .ep-more{background:none;border:0;box-shadow:none;padding:0}.ep-more>summary:after{content:none}

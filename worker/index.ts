@@ -34,7 +34,7 @@ const worker = {
     }
     // O login da OpenAI não existe nesta hospedagem.
     if (/^\/(signin-with-chatgpt|signout-with-chatgpt|callback)\/?$/.test(url.pathname)) {
-      return Response.redirect(new URL("/acesso", url).href, 302);
+      return Response.redirect(new URL("/entrar", url).href, 302);
     }
     const response = await runWithConnectorBinding(binding, () => handler.fetch(semCabecalhosDeIdentidade(request), env, ctx));
     return paraNaoIndexar(url.host, response);

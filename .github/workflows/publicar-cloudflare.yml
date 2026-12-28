@@ -94,4 +94,13 @@ jobs:
           pnpm exec wrangler deploy --config dist/server/wrangler.json | tee "$RUNNER_TEMP/publicacao.log"
           endereco="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/publicacao.log" | head -1)"
           echo "$endereco" >> "$GITHUB_STEP_SUMMARY"
-          bash scripts/cloudflare/conferir.sh "$endereco"
+          echo "ENDERECO=$endereco" >> "$GITHUB_ENV"
+      - name: Guardar os segredos do site
+        if: steps.conta.outputs.pronta
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_CODIGO: ${{ secrets.ADMIN_CODIGO }}
+        run: node scripts/cloudflare/segredos.mjs
+      - name: Conferir o site publicado
+        if: steps.conta.outputs.pronta
+        run: bash scripts/cloudflare/conferir.sh "$ENDERECO"

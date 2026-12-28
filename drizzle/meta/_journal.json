@@ -29,6 +29,13 @@
       "when": 1793307914769,
       "tag": "0003_strong_black_panther",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798494330166,
+      "tag": "0004_contas",
+      "breakpoints": true
     }
   ]
 }

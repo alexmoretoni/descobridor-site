@@ -12,7 +12,7 @@ espera() {
 for _ in {1..12}; do [[ "$(codigo "$site/")" == 200 ]] && break; sleep 5; done
 # Várias passadas, porque o limite de processamento do plano gratuito falha de forma intermitente.
 for rodada in 1 2 3 4 5; do
-  for pagina in / /precos /como-funciona /contato /blog /cai-em-golpe-do-pix /privacidade /descobrir-cpf-pelo-nome /acesso /api/public-settings /nova-versao.css /sitemap.xml; do
+  for pagina in / /precos /como-funciona /contato /blog /cai-em-golpe-do-pix /privacidade /descobrir-cpf-pelo-nome /entrar /nova-senha /api/public-settings /nova-versao.css /sitemap.xml; do
     espera "$pagina ($rodada)" "$(codigo "$site$pagina")" 200
   done
 done
@@ -22,4 +22,8 @@ espera '/cliente com identidade forjada' "$(codigo "${forjado[@]}" "$site/client
 espera '/admin com identidade forjada' "$(codigo "${forjado[@]}" "$site/admin")" 307
 painel="$(curl -s --max-time 20 "${forjado[@]}" "$site/api/dashboard")"
 [[ "$painel" == *'Entre na sua conta'* ]]; espera 'painel com identidade forjada' "$?" 0
+# Calcular a senha é o trabalho mais pesado do site; repetir mostra se o plano aguenta.
+for rodada in 1 2 3 4 5; do
+  espera "login com conta inexistente ($rodada)" "$(codigo -X POST -H "Origin: $site" -H 'Content-Type: application/json' -d '{"action":"entrar","email":"ninguem@example.com","password":"senha-que-nao-existe"}' "$site/api/conta")" 401
+done
 exit "$falhas"
