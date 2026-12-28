@@ -12,12 +12,29 @@ const texto = (valor) => `'${String(valor).replaceAll("'", "''")}'`;
 const linha = (id, valor, data) =>
   `INSERT OR IGNORE INTO site_settings (id, value, updated_at) VALUES (${texto(id)}, ${texto(JSON.stringify(valor))}, ${texto(data)});`;
 
+// Textos antigos que pediam conta antes da consulta. Só o trecho exato muda; edições do admin ficam como estão.
+const passo = (title, description) => JSON.stringify({ title, description });
+const referencia = passo("Informe a referência", "Escolha o tipo de consulta e use dados próprios ou autorizados.");
+const trocas = [
+  [
+    `${passo("Acesse sua conta", "Crie uma conta ou entre para iniciar uma solicitação.")},${referencia}`,
+    `${referencia},${passo("Entre ou crie sua conta", "Isso só é pedido depois da consulta. O que você digitou fica guardado.")}`,
+  ],
+  ['"ctaTitle":"Acesse sua conta para começar"', '"ctaTitle":"Comece pela sua consulta"'],
+  ["Acesse sua conta e digite a placa do veículo.", "Digite a placa do veículo. A conta só é pedida depois."],
+];
+const correcoes = trocas.map(
+  ([de, para]) =>
+    `UPDATE site_settings SET value = replace(value, ${texto(de)}, ${texto(para)}) WHERE id LIKE 'page:%' AND instr(value, ${texto(de)}) > 0;`,
+);
+
 const agora = new Date().toISOString();
 writeFileSync(
   saida,
   [
     linha("general", settings, agora),
     ...pages.map((page) => linha(`page:${page.slug}`, page, page.updatedAt || agora)),
+    ...correcoes,
   ].join("\n") + "\n",
 );
 console.log(`${pages.length} páginas preparadas.`);
