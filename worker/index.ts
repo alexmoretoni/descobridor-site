@@ -1,6 +1,7 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import { semCabecalhosDeIdentidade, comCabecalhosDoSite, foraDoChatGPTSites, enderecoOficial } from "../lib/hospedagem";
+import { comCacheDePaginas } from "../lib/cache-de-paginas";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
@@ -39,7 +40,9 @@ const worker = {
     if (/^\/(signin-with-chatgpt|signout-with-chatgpt|callback)\/?$/.test(url.pathname)) {
       return Response.redirect(new URL("/entrar", url).href, 302);
     }
-    const response = await runWithConnectorBinding(binding, () => handler.fetch(semCabecalhosDeIdentidade(request), env, ctx));
+    const response = await comCacheDePaginas(request, ctx, () =>
+      runWithConnectorBinding(binding, async () => handler.fetch(semCabecalhosDeIdentidade(request), env, ctx)),
+    );
     return comCabecalhosDoSite(url.host, response);
   },
 };
