@@ -20,7 +20,7 @@ export default function Formulario({inicial,volta,ajuda}:{inicial:Modo;volta:str
    <label>Telefone com DDD<input name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="(47) 99999-9999"/></label></>}
    <label>E-mail<input name="email" type="email" autoComplete="username" required maxLength={254}/></label>
    <label>{criando?'Crie uma senha':'Senha'}<input name="password" type="password" autoComplete={criando?'new-password':'current-password'} required minLength={criando?8:undefined} maxLength={128} placeholder={criando?'No mínimo 8 caracteres':undefined}/></label>
-   {modo==='admin'&&<label>Código de administrador<input name="codigo" type="password" autoComplete="off" required/></label>}
+   {modo==='admin'&&<label>Código de administrador<input name="codigo" type="text" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore data-lpignore="true" required/></label>}
    {modo==='criar'&&<label className="conta-aceite"><input name="consent" type="checkbox" required/> <span>Concordo com o registro dos meus dados para atendimento. <a href="/privacidade">Privacidade</a>.</span></label>}
    <p role="alert" className="conta-erro">{erro}</p>
    <button className="conta-enviar" disabled={ocupado}>{ocupado?'Aguarde…':modo==='admin'?'Salvar e continuar':criando?'Criar minha conta':'Entrar'}</button>

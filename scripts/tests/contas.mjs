@@ -67,8 +67,9 @@ try{
  usar();
  const dono={...ana,name:'Dono Teste',email:'dono@example.com',password:'senha-do-dono'};
  assert.equal((await api(dono)).status,403);assert.equal((await api({...dono,codigo:'errado'})).status,403);
+ assert.match((await (await api({...dono,codigo:'errado'})).json()).error,/código não confere.*6 caracteres/);
  globalThis.__contasEnv.ADMIN_CODIGO='';assert.equal((await api({...dono,codigo:''})).status,403,'sem código configurado fica fechado');globalThis.__contasEnv.ADMIN_CODIGO=codigo;
- r=await api({...dono,codigo});assert.equal(r.status,200);const sessaoDono=cookieDe(r);usar(sessaoDono);
+ r=await api({...dono,codigo:' '+codigo.slice(0,6)+'\u200B'+codigo.slice(6)+'\n'});assert.equal(r.status,200);const sessaoDono=cookieDe(r);usar(sessaoDono);
  assert.equal((await verPainel('?scope=admin')).status,403,'falta a senha administrativa');
  r=await sessaoAdmin.POST(pedido('/api/admin-session',{action:'setup',username:'dono@example.com',password:'senha-admin-123'}));assert.equal(r.status,200);
  usar(sessaoDono,cookieDe(r));assert.equal((await verPainel('?scope=admin')).status,200);

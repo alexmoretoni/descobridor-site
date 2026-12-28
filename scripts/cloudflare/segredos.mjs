@@ -15,6 +15,7 @@ for (const nome of ["ADMIN_EMAIL", "ADMIN_CODIGO", "MERCADO_PAGO_ACCESS_TOKEN"])
   else if (!existentes.has(nome)) console.log(`::notice::${nome} não foi criado nos segredos do GitHub; o recurso que depende dele continua fechado.`);
 }
 if (segredos.ADMIN_CODIGO && segredos.ADMIN_CODIGO.length < 20) throw new Error("ADMIN_CODIGO precisa ter pelo menos 20 caracteres.");
+if (/[\s"'“”‘’=]|^ADMIN/i.test(segredos.ADMIN_CODIGO ?? "")) console.log("::warning::ADMIN_CODIGO tem espaço, aspas, sinal de igual ou o próprio nome dentro do valor. Confira se foi salvo só o código.");
 if (Object.keys(segredos).length) wrangler(["secret", "bulk"], JSON.stringify(segredos));
 const formato = { ADMIN_EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, MERCADO_PAGO_ACCESS_TOKEN: /^(TEST|APP_USR)-/ };
 for (const [nome, regra] of Object.entries(formato)) if (segredos[nome] && !regra.test(segredos[nome])) console.log(`::warning::${nome} não tem o formato esperado.`);

@@ -26,6 +26,9 @@ async function novaSenha(senha:string){const salt=base64(crypto.getRandomValues(
 /** O tamanho da senha é conferido no navegador; aqui só chega a chave derivada dela. */
 function validarSenha(valor:unknown){const senha=String(valor||'');if(!senhaDerivada(senha))throw new ErroDeConta('Atualize a página e tente de novo.');return senha}
 
+/** Espaços e formas diferentes do mesmo caractere entram fácil ao copiar e colar. */
+const limparCodigo=(valor:string)=>valor.normalize('NFKC').replace(/[\s\u200B-\u200D\uFEFF]/g,'');
+
 /** Freio por endereço de rede, quando a hospedagem oferece o recurso. */
 export async function limitarTentativas(request:Request){
  const limite=(env as unknown as {LIMITE_CONTA?:{limit(o:{key:string}):Promise<{success:boolean}>}}).LIMITE_CONTA;
@@ -59,8 +62,10 @@ export async function criarConta(dados:Record<string,unknown>){
  // O e-mail não é confirmado no cadastro. Por isso, o do administrador só vale com o código secreto.
  const admin=email===emailDoAdmin();
  if(admin){
-  const codigo=configuracao('ADMIN_CODIGO');
-  if(codigo.length<20||!constantEqual(await resumo(String(dados.codigo||'').trim()),await resumo(codigo)))throw new ErroDeConta('Este e-mail é da administração. Use a página de acesso administrativo.',403);
+  const codigo=limparCodigo(configuracao('ADMIN_CODIGO')),digitado=limparCodigo(String(dados.codigo||''));
+  if(!digitado)throw new ErroDeConta('Este e-mail é da administração. Use a página de acesso administrativo.',403);
+  if(codigo.length<20)throw new ErroDeConta('O código de administrador ainda não foi configurado no site.',403);
+  if(!constantEqual(await resumo(digitado),await resumo(codigo)))throw new ErroDeConta(`O código não confere com o ADMIN_CODIGO publicado. Você digitou ${digitado.length} caracteres.`,403);
  }
  const [existente]=await db.select().from(accounts).where(eq(accounts.email,email)).limit(1);
  if(existente&&!admin)throw new ErroDeConta('Já existe uma conta com este e-mail. Entre com a sua senha.',409);
