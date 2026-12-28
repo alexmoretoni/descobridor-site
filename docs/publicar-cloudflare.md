@@ -35,3 +35,19 @@ O workflow **Publicar na Cloudflare** testa, monta, cria o banco D1 `descobridor
 4. Preencha de novo, em **Configurações > Integrações Google** do painel, os identificadores de análise que ficaram em branco.
 
 A troca tira o site antigo desse endereço. As contas e os pedidos dele não passam para este site.
+
+## Pix com Mercado Pago
+
+O tipo da credencial (`MERCADO_PAGO_ACCESS_TOKEN`) é descoberto a cada publicação. Com credencial de teste, só o administrador vê o Pix; os clientes seguem para o WhatsApp.
+
+Para receber de verdade:
+
+1. No painel do Mercado Pago, em Suas integrações, abra a aplicação e configure os Webhooks em modo de produção com o endereço `https://descobridor.online/api/mercado-pago` e o evento **Order (Mercado Pago)**. Salve a assinatura secreta gerada em `MERCADO_PAGO_WEBHOOK_SECRET` nos segredos do GitHub.
+2. Troque `MERCADO_PAGO_ACCESS_TOKEN` pelo Access Token de produção e publique de novo.
+3. No painel do site, em Pagamentos, escreva como e em quanto tempo o relatório é entregue e marque "Receber Pix de verdade dos clientes".
+
+Um pedido só é marcado como pago depois de uma consulta à API do Mercado Pago que confirme o número do pedido e o valor.
+
+## Visitas
+
+A aba Visitas usa uma contagem anônima própria, sem cookie nem endereço IP. Ela para em 15 mil páginas por dia para não esgotar o limite diário de gravações do plano gratuito, usado também por cadastros e pedidos.

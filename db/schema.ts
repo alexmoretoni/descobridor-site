@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, index,primaryKey } from 'drizzle-orm/sqlite-core';
 export const orders = sqliteTable('orders', {
  id: text('id').primaryKey(), userId: text('user_id'), idempotencyKey: text('idempotency_key').notNull().unique(),
  name: text('name').notNull(), phone: text('phone').notNull(), email: text('email').notNull(),
@@ -19,3 +19,6 @@ export const accounts=sqliteTable('accounts',{id:text('id').primaryKey(),email:t
 export const accountSessions=sqliteTable('account_sessions',{tokenHash:text('token_hash').primaryKey(),accountId:text('account_id').notNull(),expiresAt:text('expires_at').notNull(),createdAt:text('created_at').notNull()},table=>[index('account_sessions_account').on(table.accountId)]);
 export const passwordResets=sqliteTable('password_resets',{tokenHash:text('token_hash').primaryKey(),accountId:text('account_id').notNull(),expiresAt:text('expires_at').notNull(),createdAt:text('created_at').notNull()});
 export const pixPayments=sqliteTable('pix_payments',{id:text('id').primaryKey(),orderId:text('order_id').notNull(),mode:text('mode').notNull(),amountCents:integer('amount_cents').notNull(),status:text('status',{enum:['pendente','pago','expirado','cancelado','devolvido']}).notNull(),qrCode:text('qr_code').notNull(),qrImage:text('qr_image').notNull(),expiresAt:text('expires_at').notNull(),checkedAt:text('checked_at').notNull(),paidAt:text('paid_at'),createdAt:text('created_at').notNull()},table=>[index('pix_payments_order').on(table.orderId)]);
+// Visitas anônimas: o código vive só na aba do visitante e a linha some minutos depois que ele sai.
+export const visitorsOnline=sqliteTable('visitors_online',{id:text('id').primaryKey(),page:text('page').notNull(),seenAt:integer('seen_at').notNull()});
+export const visitCounts=sqliteTable('visit_counts',{day:text('day').notNull(),page:text('page').notNull(),visits:integer('visits').notNull().default(0),views:integer('views').notNull().default(0)},table=>[primaryKey({columns:[table.day,table.page]})]);

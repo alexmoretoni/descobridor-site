@@ -36,6 +36,10 @@ if [[ "$site" == https://descobridor.online ]]; then espera 'liberado para busca
 
 forjado=(-H 'oai-authenticated-user-id: teste' -H 'oai-authenticated-user-email: teste@example.com')
 espera '/cliente com identidade forjada' "$(codigo "${forjado[@]}" "$site/cliente")" 307
+espera 'aviso de pagamento sem assinatura' "$(codigo -X POST "$site/api/mercado-pago?data.id=ORD1&type=order")" 401
+espera 'visitas sem senha administrativa' "$(codigo "$site/api/visitas")" 403
+espera 'pagamentos sem senha administrativa' "$(codigo "$site/api/pagamentos")" 403
+espera 'pagamento sem conta' "$(codigo "$site/pagamento/CC-TESTE000")" 307
 espera '/admin com identidade forjada' "$(codigo "${forjado[@]}" "$site/admin")" 307
 painel="$(curl -s --max-time 20 "${forjado[@]}" "$site/api/dashboard")"
 [[ "$painel" == *'Entre na sua conta'* ]]; espera 'painel com identidade forjada' "$?" 0
