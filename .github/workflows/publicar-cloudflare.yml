@@ -89,4 +89,9 @@ jobs:
           pnpm exec wrangler d1 execute DB --remote --yes --config dist/server/wrangler.json --file "$RUNNER_TEMP/semente.sql"
       - name: Publicar
         if: steps.conta.outputs.pronta
-        run: pnpm exec wrangler deploy --config dist/server/wrangler.json
+        run: |
+          set -euo pipefail
+          pnpm exec wrangler deploy --config dist/server/wrangler.json | tee "$RUNNER_TEMP/publicacao.log"
+          endereco="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/publicacao.log" | head -1)"
+          echo "$endereco" >> "$GITHUB_STEP_SUMMARY"
+          bash scripts/cloudflare/conferir.sh "$endereco"
