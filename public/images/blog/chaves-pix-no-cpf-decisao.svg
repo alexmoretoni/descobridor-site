@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 332" width="480" height="332" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">O que fazer depois de consultar as chaves Pix</title>
+  <desc id="descricao">Se reconhece a chave, confira a instituição vinculada. Se não reconhece, contate a instituição indicada pelo canal oficial e peça a apuração do vínculo.</desc>
+  <rect width="480" height="332" rx="20" fill="#f1f7f1"/>
+  <g font-family="system-ui, sans-serif">
+    <rect x="48" y="22" width="384" height="64" rx="14" fill="#18523c"/>
+    <text x="240" y="62" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">Você reconhece a chave?</text>
+    <path d="M240 86v30m-117 18v-18h234v18m-239-6 5 6 5-6m224 0 5 6 5-6" fill="none" stroke="#507963" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="16" y="149" width="214" height="164" rx="14" fill="#fff" stroke="#bad5c4"/>
+    <rect x="250" y="149" width="214" height="164" rx="14" fill="#fff" stroke="#bad5c4"/>
+    <text x="32" y="187" font-size="24" font-weight="750" fill="#08744e">Sim</text>
+    <text x="266" y="187" font-size="24" font-weight="750" fill="#18523c">Não</text>
+    <g fill="#264c3a" font-size="18">
+      <text x="32" y="224"><tspan x="32">Confira o banco ou</tspan><tspan x="32" dy="27">a instituição ligada</tspan><tspan x="32" dy="27">à chave.</tspan></text>
+      <text x="266" y="224"><tspan x="266">Contate a instituição</tspan><tspan x="266" dy="27">no canal oficial.</tspan><tspan x="266" dy="27">Peça a apuração.</tspan></text>
+    </g>
+  </g>
+</svg>

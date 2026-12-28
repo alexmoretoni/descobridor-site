@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 403" width="380" height="403" role="img" aria-labelledby="title">
+  <title id="title">Três verificações antes de informar o CPF</title>
+  <rect width="380" height="403" rx="20" fill="#eaf5ee"/>
+  <g font-family="Arial, sans-serif">
+    <text x="22" y="36" fill="#1b4d37" font-size="21" font-weight="700">Antes de informar o CPF</text>
+    <g transform="translate(18 56)">
+      <rect width="344" height="99" rx="14" fill="#fff"/>
+      <circle cx="29" cy="27" r="14" fill="#d0efdd"/><text x="25" y="32" fill="#126247" font-size="15">1</text>
+      <text x="52" y="33" fill="#1b4d37" font-size="17" font-weight="700">Abra o portal conhecido</text>
+      <text x="20" y="61" fill="#466257" font-size="15">Digite o endereço oficial ou use</text>
+      <text x="20" y="81" fill="#466257" font-size="15">um favorito já verificado.</text>
+    </g>
+    <g transform="translate(18 169)">
+      <rect width="344" height="99" rx="14" fill="#fff"/>
+      <circle cx="29" cy="27" r="14" fill="#d0efdd"/><text x="25" y="32" fill="#126247" font-size="15">2</text>
+      <text x="52" y="33" fill="#1b4d37" font-size="17" font-weight="700">Confira o domínio</text>
+      <text x="20" y="61" fill="#466257" font-size="15">Leia o endereço completo antes</text>
+      <text x="20" y="81" fill="#466257" font-size="15">de preencher o formulário.</text>
+    </g>
+    <g transform="translate(18 282)">
+      <rect width="344" height="99" rx="14" fill="#fff"/>
+      <circle cx="29" cy="27" r="14" fill="#d0efdd"/><text x="25" y="32" fill="#126247" font-size="15">3</text>
+      <text x="52" y="33" fill="#1b4d37" font-size="17" font-weight="700">Confirme o pedido</text>
+      <text x="20" y="61" fill="#466257" font-size="15">Em caso de dúvida, consulte o</text>
+      <text x="20" y="81" fill="#466257" font-size="15">canal oficial por conta própria.</text>
+    </g>
+  </g>
+</svg>

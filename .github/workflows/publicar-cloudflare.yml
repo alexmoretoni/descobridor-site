@@ -1,0 +1,122 @@
+name: Publicar na Cloudflare
+on:
+  workflow_dispatch:
+  push:
+    # O branch do pull request permite a primeira publicação antes do merge. Remover depois dela.
+    branches: [descobridor-site, claude/project-thread-vziu9k]
+permissions:
+  contents: read
+concurrency:
+  group: publicar-cloudflare
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      # Vazio deixa o site só no endereço provisório.
+      DOMINIO: 'descobridor.online'
+      # 'sim' autoriza trocar os registros de site (raiz e www) que já existirem. Os de e-mail não são tocados.
+      SUBSTITUIR_DNS: ''
+    steps:
+      - name: Conferir credenciais
+        id: conta
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            # Espaços e quebras de linha colados junto com o valor invalidam os endereços da API.
+            for nome in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+              valor="$(tr -d '[:space:]' <<<"${!nome}")"
+              echo "::add-mask::$valor"
+              echo "$nome=$valor" >> "$GITHUB_ENV"
+            done
+            [[ "$valor" =~ ^[a-f0-9]{32}$ ]] || echo "::error::CLOUDFLARE_ACCOUNT_ID deve ter 32 caracteres (0-9, a-f); o valor salvo tem ${#valor}."
+            echo "pronta=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nada foi publicado: faltam os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. Veja docs/publicar-cloudflare.md."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.conta.outputs.pronta
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.conta.outputs.pronta
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        if: steps.conta.outputs.pronta
+        with:
+          version: 11.25.0
+          run_install: false
+      - name: Conferir permissões do token
+        if: steps.conta.outputs.pronta
+        run: |
+          api=https://api.cloudflare.com/client/v4
+          falhas=0
+          conferir() {
+            local resposta
+            resposta="$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/$2" || echo '{}')"
+            if [[ "$(jq -r '.success' <<<"$resposta")" == "true" ]]; then
+              echo "ok: $1"
+            else
+              echo "::error::$1: $(jq -r '[.errors[]? | "\(.code) \(.message)"] | join("; ")' <<<"$resposta")"
+              falhas=1
+            fi
+          }
+          conferir "Conta (CLOUDFLARE_ACCOUNT_ID)" "accounts/$CLOUDFLARE_ACCOUNT_ID"
+          conferir "Workers Scripts" "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
+          conferir "Endereço workers.dev" "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          conferir "D1" "accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          exit "$falhas"
+      - name: Instalar, testar e montar
+        if: steps.conta.outputs.pronta
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run test:regression
+          pnpm build
+      - name: Preparar o banco
+        if: steps.conta.outputs.pronta
+        run: |
+          set -euo pipefail
+          banco() { pnpm exec wrangler d1 list --json | jq -r '.[] | select(.name=="descobridor-site") | .uuid'; }
+          id="$(banco)"
+          if [[ -z "$id" ]]; then
+            pnpm exec wrangler d1 create descobridor-site
+            id="$(banco)"
+          fi
+          node scripts/cloudflare/configurar.mjs "$id"
+          pnpm exec wrangler d1 migrations apply DB --remote --config dist/server/wrangler.json
+          node scripts/cloudflare/semente.mjs "$RUNNER_TEMP/semente.sql"
+          pnpm exec wrangler d1 execute DB --remote --yes --config dist/server/wrangler.json --file "$RUNNER_TEMP/semente.sql"
+      - name: Publicar
+        if: steps.conta.outputs.pronta
+        run: |
+          set -euo pipefail
+          pnpm exec wrangler deploy --config dist/server/wrangler.json | tee "$RUNNER_TEMP/publicacao.log"
+          endereco="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/publicacao.log" | head -1)"
+          echo "$endereco" >> "$GITHUB_STEP_SUMMARY"
+          echo "ENDERECO=$endereco" >> "$GITHUB_ENV"
+      - name: Guardar os segredos do site
+        if: steps.conta.outputs.pronta
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_CODIGO: ${{ secrets.ADMIN_CODIGO }}
+          MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+          MERCADO_PAGO_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_WEBHOOK_SECRET }}
+        run: node scripts/cloudflare/segredos.mjs
+      - name: Testar o Pix com a credencial de teste
+        if: steps.conta.outputs.pronta
+        env:
+          MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+        run: node scripts/cloudflare/testar-pix.mjs
+      - name: Domínio
+        if: steps.conta.outputs.pronta
+        run: |
+          node scripts/cloudflare/dominio.mjs descobridor.online
+          if [[ -n "$DOMINIO" ]]; then echo "ENDERECO=https://$DOMINIO" >> "$GITHUB_ENV"; fi
+      - name: Conferir o site publicado
+        if: steps.conta.outputs.pronta
+        run: bash scripts/cloudflare/conferir.sh "$ENDERECO"

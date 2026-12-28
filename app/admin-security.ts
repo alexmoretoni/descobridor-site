@@ -1,8 +1,11 @@
-import {headers} from 'next/headers';import {env} from 'cloudflare:workers';import {getDb} from '../db';import {adminSecurity} from '../db/schema';import {eq} from 'drizzle-orm';
+import {senhaDerivada} from '../lib/derivar-senha';import {headers} from 'next/headers';import {env} from 'cloudflare:workers';import {getDb} from '../db';import {adminSecurity} from '../db/schema';import {eq} from 'drizzle-orm';
 const enc=new TextEncoder();export const cookieName='__Host-clara-admin';
 export const base64=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unbase64=(v:string)=>Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-export async function hashPassword(password:string,salt:string){const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return base64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unbase64(salt),iterations:100000,hash:'SHA-256'},key,256)))}
+export async function hashPassword(password:string,salt:string){
+ // A chave derivada no navegador já tem 256 bits imprevisíveis; repetir o cálculo aqui não acrescenta proteção.
+ if(senhaDerivada(password))return base64(new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...unbase64(salt),...enc.encode(password)]))));
+ const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return base64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unbase64(salt),iterations:100000,hash:'SHA-256'},key,256)))}
 export function constantEqual(a:string,b:string){if(a.length!==b.length)return false;let result=0;for(let i=0;i<a.length;i++)result|=a.charCodeAt(i)^b.charCodeAt(i);return result===0}
 async function secretKey(){const secret=String((env as unknown as Record<string,string>).ADMIN_SESSION_SECRET||'');if(secret.length<32)throw Error('Sessão indisponível');return crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])}
 export async function securityRecord(userId:string){const [r]=await getDb().select().from(adminSecurity).where(eq(adminSecurity.userId,userId));return r}
