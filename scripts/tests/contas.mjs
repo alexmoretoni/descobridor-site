@@ -83,6 +83,11 @@ try{
  assert.equal((await api({action:'usarLink',token,email:'beto@example.com',newPassword:'senha-nova-beto'})).status,410);
  assert.equal((await api({action:'entrar',email:'beto@example.com',password:'senha-nova-beto'})).status,200,'o link também desfaz o bloqueio');
 
+ // Quem já tinha conta de cliente com o e-mail do dono também consegue ativar a administração.
+ usar();db.prepare("UPDATE accounts SET admin=0 WHERE email='dono@example.com'").run();
+ r=await api({...dono,password:'senha-trocada-1',codigo});assert.equal(r.status,200);assert.equal(db.prepare("SELECT admin FROM accounts WHERE email='dono@example.com'").get().admin,1);
+ usar(sessaoDono);assert.equal((await verPainel()).status,401,'sessões anteriores caem');usar();
+
  globalThis.__contasEnv.LIMITE_CONTA={limit:async()=>({success:false})};
  assert.equal((await api({action:'entrar',email:'ana@example.com',password:'nova-senha-ana'})).status,429);
  console.log('PASS contas');

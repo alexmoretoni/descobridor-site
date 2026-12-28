@@ -9,7 +9,7 @@ const estilo=`.conta{min-height:100vh;display:grid;align-content:center;backgrou
 .conta input:not([type=checkbox]){display:block;box-sizing:border-box;width:100%;min-height:50px;margin-top:6px;padding:10px 14px;border:2px solid #cfdcdd;border-radius:10px;background:#fff;color:#0b2b33;font:500 17px Figtree,sans-serif}
 .conta a{color:#0b4f5c}.conta-aceite{display:flex;gap:12px;align-items:flex-start;font-weight:400!important;font-size:15px!important}.conta-aceite input{flex:none;width:22px;height:22px;margin:0;accent-color:#cf3a17}
 .conta-abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}.conta-abas button{min-height:46px;border:2px solid #cfdcdd;border-radius:10px;background:#fff;color:#0b2b33;font:600 16px Figtree,sans-serif;cursor:pointer}.conta-abas button[aria-pressed=true]{background:#0b4f5c;border-color:#0b4f5c;color:#fff}
-.conta-enviar{min-height:50px;width:100%;border:0;border-radius:12px;background:#cf3a17;color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer}.conta-enviar:disabled{opacity:.6;cursor:wait}
+.conta-enviar{min-height:50px;width:100%;border:0;border-radius:12px;background:#cf3a17;color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer}.conta a.conta-botao{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none}.conta-enviar:disabled{opacity:.6;cursor:wait}
 .conta-erro{margin:0!important;color:#b2300f;font-weight:600}.conta-erro:empty{display:none}.conta-ajuda{margin:18px 0 0!important}
 .conta :is(a,button,input):focus-visible{outline:3px solid #cf3a17;outline-offset:3px}`;
 

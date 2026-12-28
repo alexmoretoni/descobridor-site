@@ -20,3 +20,6 @@ const formato = { ADMIN_EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, MERCADO_PAGO_ACCESS
 for (const [nome, regra] of Object.entries(formato)) if (segredos[nome] && !regra.test(segredos[nome])) console.log(`::warning::${nome} não tem o formato esperado.`);
 if (/^TEST-|^APP_USR-/.test(segredos.MERCADO_PAGO_ACCESS_TOKEN ?? "")) console.log(`Mercado Pago: credencial ${segredos.MERCADO_PAGO_ACCESS_TOKEN.startsWith("TEST-") ? "TEST" : "APP_USR"}.`);
 console.log(`Segredos enviados: ${Object.keys(segredos).join(", ") || "nenhum"}.`);
+
+const resultado = execFileSync("pnpm", ["exec", "wrangler", "d1", "execute", "DB", "--remote", "--yes", "--json", "--config", "dist/server/wrangler.json", "--command", "SELECT count(*) AS n FROM accounts WHERE admin = 1"], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+console.log(`Acesso de administrador ativado: ${/"n":\s*0\b/.test(resultado) ? "ainda não" : "sim"}.`);
