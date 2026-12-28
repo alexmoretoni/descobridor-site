@@ -1,6 +1,6 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
-import { semCabecalhosDeIdentidade, paraNaoIndexar, foraDoChatGPTSites } from "../lib/hospedagem";
+import { semCabecalhosDeIdentidade, paraNaoIndexar, foraDoChatGPTSites, enderecoOficial } from "../lib/hospedagem";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
@@ -30,8 +30,11 @@ const worker = {
     }
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
+      url.protocol = "https:";
       return Response.redirect(url.href, 301);
     }
+    const oficial = enderecoOficial(url, request.method);
+    if (oficial) return Response.redirect(oficial, 302);
     // O login da OpenAI não existe nesta hospedagem.
     if (/^\/(signin-with-chatgpt|signout-with-chatgpt|callback)\/?$/.test(url.pathname)) {
       return Response.redirect(new URL("/entrar", url).href, 302);

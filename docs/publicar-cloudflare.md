@@ -26,3 +26,12 @@ O workflow **Publicar na Cloudflare** testa, monta, cria o banco D1 `descobridor
 - **Análise:** os identificadores do Google ficaram em branco para não misturar as visitas dos dois sites.
 - **Buscadores:** o endereço `*.workers.dev` responde com `noindex`. Um domínio próprio é indexado normalmente.
 - **Plano:** o gratuito limita o processamento por visita. Se surgirem erros 1102, passe para o Workers Paid.
+
+## Trocar para descobridor.online
+
+1. Adicione `descobridor.online` à mesma conta da Cloudflare, confira os registros copiados (os de e-mail, MX e TXT, precisam estar lá) e troque os nameservers no registrador. Espere o domínio aparecer como **Active**.
+2. Em `.github/workflows/publicar-cloudflare.yml`, preencha `DOMINIO: 'descobridor.online'`. Se já houver registros de site na raiz ou no `www`, a publicação para e avisa. `SUBSTITUIR_DNS: 'sim'` autoriza trocar só esses dois.
+3. Depois da troca, o `www` e o endereço provisório levam ao domínio, e só ele aparece nos buscadores.
+4. Preencha de novo, em **Configurações > Integrações Google** do painel, os identificadores de análise que ficaram em branco.
+
+A troca tira o site antigo desse endereço. As contas e os pedidos dele não passam para este site.

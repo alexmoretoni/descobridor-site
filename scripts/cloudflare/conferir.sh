@@ -9,13 +9,17 @@ espera() {
   if [[ "$obtido" == "$3" ]]; then echo "ok: $1"; else echo "::error::$1: esperado $3, veio $obtido"; falhas=1; fi
 }
 
-for _ in {1..12}; do [[ "$(codigo "$site/")" == 200 ]] && break; sleep 5; done
+# O certificado de um domínio novo pode levar alguns minutos.
+for _ in {1..60}; do [[ "$(codigo "$site/")" == 200 ]] && break; sleep 5; done
 # Várias passadas, porque o limite de processamento do plano gratuito falha de forma intermitente.
 for rodada in 1 2 3 4 5; do
-  for pagina in / /precos /como-funciona /contato /blog /cai-em-golpe-do-pix /privacidade /descobrir-cpf-pelo-nome /entrar /nova-senha /api/public-settings /nova-versao.css /sitemap.xml; do
+  for pagina in / /precos /como-funciona /contato /blog /cai-em-golpe-do-pix /privacidade /descobrir-cpf-pelo-nome /entrar /nova-senha /api/public-settings /nova-versao.css /sitemap.xml /rss.xml; do
     espera "$pagina ($rodada)" "$(codigo "$site$pagina")" 200
   done
 done
+
+robots="$(curl -sI --max-time 20 "$site/" | tr -d '\r' | grep -ic '^x-robots-tag:.*noindex')"
+if [[ "$site" == https://descobridor.online ]]; then espera 'liberado para buscadores' "$robots" 0; else espera 'fora dos buscadores' "$robots" 1; fi
 
 forjado=(-H 'oai-authenticated-user-id: teste' -H 'oai-authenticated-user-email: teste@example.com')
 espera '/cliente com identidade forjada' "$(codigo "${forjado[@]}" "$site/cliente")" 307

@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { siteUrl } from "../app/seo";
 
 /**
  * O login atual depende de cabeçalhos `oai-*` que só o ChatGPT Sites acrescenta e protege.
@@ -20,10 +21,17 @@ export function semCabecalhosDeIdentidade(request: Request): Request {
   return new Request(request, { headers });
 }
 
-/** O endereço provisório não pode competir com o domínio oficial nas buscas. */
+/** Só o domínio oficial aparece nas buscas; qualquer outro endereço seria conteúdo repetido. */
 export function paraNaoIndexar(host: string, response: Response): Response {
-  if (!enderecoProvisorio(host)) return response;
+  if (host === new URL(siteUrl).host) return response;
   const copy = new Response(response.body, response);
   copy.headers.set("X-Robots-Tag", "noindex, nofollow");
   return copy;
+}
+
+/** Depois da troca de domínio, quem abre o endereço provisório vai para o oficial. */
+export function enderecoOficial(url: URL, method: string): string | null {
+  const dominio = (env as unknown as Record<string, string | undefined>).DOMINIO;
+  if (!dominio || !enderecoProvisorio(url.host) || !["GET", "HEAD"].includes(method)) return null;
+  return `https://${dominio}${url.pathname}${url.search}`;
 }
