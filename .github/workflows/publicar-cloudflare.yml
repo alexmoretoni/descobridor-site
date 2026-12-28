@@ -15,8 +15,8 @@ jobs:
     timeout-minutes: 20
     env:
       WRANGLER_SEND_METRICS: 'false'
-      # Vazio: o site fica só no endereço provisório. Preencher com descobridor.online faz a troca.
-      DOMINIO: ''
+      # Vazio deixa o site só no endereço provisório.
+      DOMINIO: 'descobridor.online'
       # 'sim' autoriza trocar os registros de site (raiz e www) que já existirem. Os de e-mail não são tocados.
       SUBSTITUIR_DNS: ''
     steps:
@@ -104,6 +104,7 @@ jobs:
         env:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_CODIGO: ${{ secrets.ADMIN_CODIGO }}
+          MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
         run: node scripts/cloudflare/segredos.mjs
       - name: Domínio
         if: steps.conta.outputs.pronta

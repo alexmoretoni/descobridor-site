@@ -9,11 +9,14 @@ const lista = wrangler(["secret", "list", "--format", "json"]);
 const existentes = new Set(JSON.parse(lista.slice(lista.indexOf("["))).map((item) => item.name));
 const segredos = {};
 if (!existentes.has("ADMIN_SESSION_SECRET")) segredos.ADMIN_SESSION_SECRET = randomBytes(48).toString("base64url");
-for (const nome of ["ADMIN_EMAIL", "ADMIN_CODIGO"]) {
+for (const nome of ["ADMIN_EMAIL", "ADMIN_CODIGO", "MERCADO_PAGO_ACCESS_TOKEN"]) {
   const valor = (process.env[nome] ?? "").trim();
   if (valor) segredos[nome] = valor;
-  else if (!existentes.has(nome)) console.log(`::notice::${nome} não foi criado nos segredos do GitHub; o acesso de administrador continua fechado.`);
+  else if (!existentes.has(nome)) console.log(`::notice::${nome} não foi criado nos segredos do GitHub; o recurso que depende dele continua fechado.`);
 }
 if (segredos.ADMIN_CODIGO && segredos.ADMIN_CODIGO.length < 20) throw new Error("ADMIN_CODIGO precisa ter pelo menos 20 caracteres.");
 if (Object.keys(segredos).length) wrangler(["secret", "bulk"], JSON.stringify(segredos));
+const formato = { ADMIN_EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, MERCADO_PAGO_ACCESS_TOKEN: /^(TEST|APP_USR)-/ };
+for (const [nome, regra] of Object.entries(formato)) if (segredos[nome] && !regra.test(segredos[nome])) console.log(`::warning::${nome} não tem o formato esperado.`);
+if (/^TEST-|^APP_USR-/.test(segredos.MERCADO_PAGO_ACCESS_TOKEN ?? "")) console.log(`Mercado Pago: credencial ${segredos.MERCADO_PAGO_ACCESS_TOKEN.startsWith("TEST-") ? "TEST" : "APP_USR"}.`);
 console.log(`Segredos enviados: ${Object.keys(segredos).join(", ") || "nenhum"}.`);
