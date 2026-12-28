@@ -3,6 +3,7 @@ import {env} from 'cloudflare:workers';
 import {and,eq,gt,lt,ne,sql} from 'drizzle-orm';
 import {getDb} from '../db';
 import {accounts,accountSessions,adminSecurity,passwordResets,profiles} from '../db/schema';
+import {senhaDerivada} from '../lib/derivar-senha';
 import {base64,constantEqual,hashPassword} from './admin-security';
 
 export const cookieDaConta='__Host-descobridor-conta';
@@ -22,7 +23,8 @@ export const idDoUsuario=(conta:Conta)=>'conta-'+conta.id;
 const aleatorio=()=>base64(crypto.getRandomValues(new Uint8Array(32)));
 async function resumo(token:string){return base64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))))}
 async function novaSenha(senha:string){const salt=base64(crypto.getRandomValues(new Uint8Array(16)));return {salt,passwordHash:await hashPassword(senha,salt)}}
-function validarSenha(valor:unknown){const senha=String(valor||'');if(senha.length<8||senha.length>128)throw new ErroDeConta('Use uma senha de 8 a 128 caracteres.');return senha}
+/** O tamanho da senha é conferido no navegador; aqui só chega a chave derivada dela. */
+function validarSenha(valor:unknown){const senha=String(valor||'');if(!senhaDerivada(senha))throw new ErroDeConta('Atualize a página e tente de novo.');return senha}
 
 /** Freio por endereço de rede, quando a hospedagem oferece o recurso. */
 export async function limitarTentativas(request:Request){
@@ -80,8 +82,8 @@ export async function criarConta(dados:Record<string,unknown>){
 async function conferirSenha(conta:Conta|undefined,senha:string){
  if(conta?.lockedUntil&&conta.lockedUntil>new Date().toISOString())throw new ErroDeConta('Muitas tentativas. Aguarde 15 minutos para tentar de novo.',429);
  // A conta inexistente custa o mesmo tempo, para a demora não revelar quais e-mails têm cadastro.
- const calculado=await hashPassword(senha.slice(0,128),conta?.salt||SENHA_FALSA.salt);
- if(conta&&constantEqual(calculado,conta.passwordHash)&&senha.length<=128)return conta;
+ const calculado=await hashPassword(validarSenha(senha),conta?.salt||SENHA_FALSA.salt);
+ if(conta&&constantEqual(calculado,conta.passwordHash))return conta;
  if(conta){
   const bloqueio=new Date(Date.now()+BLOQUEIO).toISOString();
   await getDb().update(accounts).set({
@@ -127,7 +129,7 @@ export async function criarLinkDeSenha(email:unknown,origem:string){
  const token=aleatorio(),agora=Date.now();
  await db.delete(passwordResets).where(eq(passwordResets.accountId,conta.id));
  await db.insert(passwordResets).values({tokenHash:await resumo(token),accountId:conta.id,createdAt:new Date(agora).toISOString(),expiresAt:new Date(agora+VALIDADE_DO_LINK).toISOString()});
- return {id:conta.id,nome:conta.name,telefone:conta.phone,link:`${origem}/nova-senha#${token}`};
+ return {id:conta.id,nome:conta.name,telefone:conta.phone,link:`${origem}/nova-senha#${token}&${encodeURIComponent(conta.email)}`};
 }
 
 export async function usarLinkDeSenha(dados:Record<string,unknown>){

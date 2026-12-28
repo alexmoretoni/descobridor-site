@@ -32,8 +32,8 @@ espera '/cliente com identidade forjada' "$(codigo "${forjado[@]}" "$site/client
 espera '/admin com identidade forjada' "$(codigo "${forjado[@]}" "$site/admin")" 307
 painel="$(curl -s --max-time 20 "${forjado[@]}" "$site/api/dashboard")"
 [[ "$painel" == *'Entre na sua conta'* ]]; espera 'painel com identidade forjada' "$?" 0
-# Calcular a senha é o trabalho mais pesado do site; repetir mostra se o plano aguenta.
-for rodada in 1 2 3 4 5; do
-  espera "login com conta inexistente ($rodada)" "$(codigo -X POST -H "Origin: $site" -H 'Content-Type: application/json' -d '{"action":"entrar","email":"ninguem@example.com","password":"senha-que-nao-existe"}' "$site/api/conta")" 401
+# O plano gratuito derruba pedidos pesados de forma intermitente; por isso a repetição.
+for rodada in 1 2 3 4 5 6 7 8; do
+  espera "login com conta inexistente ($rodada)" "$(codigo -X POST -H "Origin: $site" -H 'Content-Type: application/json' -d '{"action":"entrar","email":"ninguem@example.com","password":"v1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}' "$site/api/conta")" 401
 done
 exit "$falhas"

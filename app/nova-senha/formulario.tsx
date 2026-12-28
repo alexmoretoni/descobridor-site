@@ -8,7 +8,8 @@ export default function NovaSenha(){
   if(f.get('newPassword')!==f.get('confirm')){setErro('As senhas não coincidem.');return}
   setOcupado(true);
   // O código fica depois do # e, por isso, não aparece nos registros do servidor.
-  try{await enviarConta({action:'usarLink',token:window.location.hash.slice(1),newPassword:f.get('newPassword')});window.location.assign('/cliente')}
+  const [token,email='']=window.location.hash.slice(1).split('&');
+  try{await enviarConta({action:'usarLink',token,email:decodeURIComponent(email),newPassword:f.get('newPassword')});window.location.assign('/cliente')}
   catch(err){setErro((err as Error).message);setOcupado(false)}
  }}>
   <label>Nova senha<input name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} placeholder="No mínimo 8 caracteres"/></label>

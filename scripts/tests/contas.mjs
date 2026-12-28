@@ -19,12 +19,16 @@ const usar=(...cookies)=>{globalThis.__contasHeaders=new Headers(cookies.length?
 const cookieDe=r=>r.headers.get('set-cookie').split(';')[0];
 try{
  const conta=await bundle('app/api/conta/route.ts','conta'),painel=await bundle('app/api/dashboard/route.ts','painel'),sessaoAdmin=await bundle('app/api/admin-session/route.ts','admin'),pedidos=await bundle('app/api/orders/route.ts','pedidos');
- const api=(body,origin)=>conta.POST(pedido('/api/conta',body,origin));
+ const {derivarSenha}=await bundle('lib/derivar-senha.ts','senha');
+ assert.equal(await derivarSenha('a','X@y.z '),await derivarSenha('a','x@y.z'));assert.notEqual(await derivarSenha('a','x@y.z'),await derivarSenha('a','x@y.z','admin'));
+ // Deriva como o navegador faz; o servidor recusa a senha em texto puro.
+ const api=async(body,origin)=>{const b={...body};for(const c of ['password','newPassword'])if(b[c]!==undefined)b[c]=await derivarSenha(b[c],b.email||'');return conta.POST(pedido('/api/conta',b,origin))};
+ assert.equal((await conta.POST(pedido('/api/conta',{action:'entrar',email:'ana@example.com',password:'texto-puro'}))).status,400);
  const verPainel=(scope='')=>painel.GET(new Request('https://test.local/api/dashboard'+scope));
  const ana={action:'criar',name:'Ana Teste',phone:'(47) 99999-9999',email:' Ana@Example.com ',password:'senha-da-ana',consent:true};
 
  assert.equal((await api(ana,'https://outro.site')).status,400,'origem estranha');
- for(const ruim of [{consent:false},{password:'curta'},{phone:'123'},{email:'sem-arroba'}])assert.equal((await api({...ana,...ruim})).status,400);
+ for(const ruim of [{consent:false},{phone:'123'},{email:'sem-arroba'}])assert.equal((await api({...ana,...ruim})).status,400);
  let r=await api(ana);assert.equal(r.status,200);
  const cookie=r.headers.get('set-cookie');for(const parte of ['HttpOnly','Secure','SameSite=Lax','Path=/','__Host-'])assert(cookie.includes(parte));
  assert(!JSON.stringify(db.prepare('SELECT * FROM accounts').all()).includes('senha-da-ana'));
@@ -55,8 +59,8 @@ try{
 
  // Trocar a senha derruba as sessões antigas.
  usar(sessaoAna);
- assert.equal((await api({action:'trocarSenha',password:'errada',newPassword:'nova-senha-ana'})).status,401);
- r=await api({action:'trocarSenha',password:'senha-da-ana',newPassword:'nova-senha-ana'});assert.equal(r.status,200);
+ assert.equal((await api({action:'trocarSenha',email:'ana@example.com',password:'errada',newPassword:'nova-senha-ana'})).status,401);
+ r=await api({action:'trocarSenha',email:'ana@example.com',password:'senha-da-ana',newPassword:'nova-senha-ana'});assert.equal(r.status,200);
  assert.equal((await verPainel()).status,401);usar(cookieDe(r));assert.equal((await verPainel()).status,200);
 
  // Ninguém vira administrador só por digitar o e-mail do dono.
@@ -71,12 +75,12 @@ try{
 
  // Link de senha: só o administrador cria, funciona uma vez.
  r=await painel.POST(pedido('/api/dashboard',{action:'linkDeSenha',email:'beto@example.com'}));assert.equal(r.status,200);
- const token=(await r.json()).link.split('#')[1];
+ const token=(await r.json()).link.split('#')[1].split('&')[0];
  assert.equal((await painel.POST(pedido('/api/dashboard',{action:'linkDeSenha',email:'dono@example.com'}))).status,404);
  usar();
  assert.equal((await painel.POST(pedido('/api/dashboard',{action:'linkDeSenha',email:'beto@example.com'}))).status,401);
- assert.equal((await api({action:'usarLink',token,newPassword:'senha-nova-beto'})).status,200);
- assert.equal((await api({action:'usarLink',token,newPassword:'senha-nova-beto'})).status,410);
+ assert.equal((await api({action:'usarLink',token,email:'beto@example.com',newPassword:'senha-nova-beto'})).status,200);
+ assert.equal((await api({action:'usarLink',token,email:'beto@example.com',newPassword:'senha-nova-beto'})).status,410);
  assert.equal((await api({action:'entrar',email:'beto@example.com',password:'senha-nova-beto'})).status,200,'o link também desfaz o bloqueio');
 
  globalThis.__contasEnv.LIMITE_CONTA={limit:async()=>({success:false})};

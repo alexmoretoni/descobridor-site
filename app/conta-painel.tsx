@@ -12,13 +12,13 @@ export function SairDaConta(){
  }}>{erro||'Sair da conta'}</button>;
 }
 
-export function TrocarSenha(){
+export function TrocarSenha({email}:{email:string}){
  const [aviso,setAviso]=useState(''),[erro,setErro]=useState(''),[ocupado,setOcupado]=useState(false);
  return <form className="box" onSubmit={async e=>{
   e.preventDefault();const form=e.currentTarget,f=new FormData(form);setErro('');setAviso('');
   if(f.get('newPassword')!==f.get('confirm')){setErro('As novas senhas não coincidem.');return}
   setOcupado(true);
-  try{await enviarConta({action:'trocarSenha',password:f.get('password'),newPassword:f.get('newPassword')});form.reset();setAviso('Senha alterada. Os outros aparelhos conectados precisam entrar de novo.')}
+  try{await enviarConta({action:'trocarSenha',email,password:f.get('password'),newPassword:f.get('newPassword')});form.reset();setAviso('Senha alterada. Os outros aparelhos conectados precisam entrar de novo.')}
   catch(err){setErro((err as Error).message)}finally{setOcupado(false)}
  }}><h2>Trocar senha</h2>
   <div className="formgrid">

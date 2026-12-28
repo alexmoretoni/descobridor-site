@@ -91,6 +91,7 @@ jobs:
           pnpm exec wrangler d1 migrations apply DB --remote --config dist/server/wrangler.json
           node scripts/cloudflare/semente.mjs "$RUNNER_TEMP/semente.sql"
           pnpm exec wrangler d1 execute DB --remote --yes --config dist/server/wrangler.json --file "$RUNNER_TEMP/semente.sql"
+          pnpm exec wrangler d1 execute DB --remote --yes --json --config dist/server/wrangler.json --command "SELECT count(*) AS contas_existentes FROM accounts" | grep contas_existentes
       - name: Publicar
         if: steps.conta.outputs.pronta
         run: |
