@@ -43,4 +43,18 @@ painel="$(curl -s --max-time 20 "${forjado[@]}" "$site/api/dashboard")"
 for rodada in 1 2 3 4 5 6 7 8; do
   espera "login com conta inexistente ($rodada)" "$(codigo -X POST -H "Origin: $site" -H 'Content-Type: application/json' -d '{"action":"entrar","email":"ninguem@example.com","password":"v1.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}' "$site/api/conta")" 401
 done
+# Nenhuma página publicada, nem o script que ela carrega, pode trazer a antiga prévia com dados inventados.
+proibido='demonstrativa|fict(í|\\xED)cios protegidos|Categorias organizadas|smartlook'
+lidas=0; scripts=''
+for pagina in $(curl -s --max-time 20 "$site/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' | sort -u) "$site/interface.html"; do
+  html="$(curl -sL --max-time 20 "$pagina")"; lidas=$((lidas + 1))
+  if grep -qiE "$proibido" <<<"$html"; then echo "::error::Prévia antiga em $pagina"; falhas=1; fi
+  scripts+=" $(grep -oE '/(site-runtime\.[a-f0-9]+|live-[a-z]+)\.js' <<<"$html" | sort -u | tr '\n' ' ')"
+done
+for script in $(tr ' ' '\n' <<<"$scripts" | sort -u); do
+  if curl -s --max-time 20 "$site$script" | grep -qiE "$proibido"; then echo "::error::Prévia antiga em $script"; falhas=1; fi
+  echo "Script conferido: $script"
+done
+echo "Páginas conferidas sem a prévia antiga: $lidas"
+[[ "$lidas" -ge 40 ]] || falhas=1
 exit "$falhas"
