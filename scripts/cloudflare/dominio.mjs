@@ -30,6 +30,15 @@ await consultar("MX", () => resolveMx(dominio));
 await consultar("Zona na conta", async () =>
   (await api(`zones?name=${dominio}`)).map(({ status, name_servers }) => ({ status, name_servers })),
 );
+for (const endereco of [`https://${dominio}/`, `https://www.${dominio}/`]) {
+  await consultar(endereco, async () => {
+    const r = await fetch(endereco, { redirect: "manual" });
+    return { status: r.status, versao: r.headers.get("x-versao"), location: r.headers.get("location"), titulo: (await r.text()).match(/<title>([^<]*)/)?.[1] };
+  });
+}
+await consultar("Domínios do site", async () =>
+  (await api(`accounts/${conta}/workers/domains?service=descobridor-site`)).map(({ hostname }) => hostname),
+);
 await consultar("Registros da zona", async () => {
   const [zona] = await api(`zones?name=${dominio}`);
   const registros = await api(`zones/${zona.id}/dns_records?per_page=100`);

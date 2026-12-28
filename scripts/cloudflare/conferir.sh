@@ -3,10 +3,12 @@
 set -uo pipefail
 site="${1:?Uso: conferir.sh <endereço>}"
 falhas=0
-codigo() { curl -s -o /dev/null --max-time 20 -w '%{http_code}' "$@"; }
+resposta="$(mktemp)"
+codigo() { curl -s -o "$resposta" -D "$resposta.cabecalhos" --max-time 20 -w '%{http_code}' "$@"; }
 espera() {
   local obtido="$2"
-  if [[ "$obtido" == "$3" ]]; then echo "ok: $1"; else echo "::error::$1: esperado $3, veio $obtido"; falhas=1; fi
+  if [[ "$obtido" == "$3" ]]; then echo "ok: $1"; else echo "::error::$1: esperado $3, veio $obtido"; falhas=1
+    grep -iE '^(server|cf-ray|x-versao|cf-cache-status|content-type):' "$resposta.cabecalhos" | tr -d '\r' | tr '\n' ' '; tr '\n' ' ' < "$resposta" | sed 's/<[^>]*>/ /g' | tr -s ' ' | tail -c 300; echo; fi
 }
 
 # O certificado de um domínio novo pode levar alguns minutos.
