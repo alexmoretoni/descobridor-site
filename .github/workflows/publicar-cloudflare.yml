@@ -39,6 +39,26 @@ jobs:
         with:
           version: 11.25.0
           run_install: false
+      - name: Conferir permissões do token
+        if: steps.conta.outputs.pronta
+        run: |
+          api=https://api.cloudflare.com/client/v4
+          falhas=0
+          conferir() {
+            local resposta
+            resposta="$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/$2")"
+            if [[ "$(jq -r '.success' <<<"$resposta")" == "true" ]]; then
+              echo "ok: $1"
+            else
+              echo "::error::$1: $(jq -r '[.errors[]? | "\(.code) \(.message)"] | join("; ")' <<<"$resposta")"
+              falhas=1
+            fi
+          }
+          conferir "Conta (CLOUDFLARE_ACCOUNT_ID)" "accounts/$CLOUDFLARE_ACCOUNT_ID"
+          conferir "Workers Scripts" "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
+          conferir "Endereço workers.dev" "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          conferir "D1" "accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          exit "$falhas"
       - name: Instalar, testar e montar
         if: steps.conta.outputs.pronta
         run: |
