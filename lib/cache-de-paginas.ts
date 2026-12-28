@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 
 const SEGUNDOS = 60;
 /** Áreas que dependem de quem está acessando, ou que não são páginas. */
-const PRIVADO = /^\/(?:api|admin|cliente|entrar|nova-senha|analytics|custom-scripts|mcp|_next|_vinext)(?:\/|$)/;
+const PRIVADO = /^\/(?:api|admin|cliente|entrar|nova-senha|pagamento|analytics|custom-scripts|mcp|_next|_vinext)(?:\/|$)/;
 
 function podeGuardar(request: Request, url: URL): boolean {
   return request.method === "GET" && !url.search && !request.headers.has("rsc") && !PRIVADO.test(url.pathname);

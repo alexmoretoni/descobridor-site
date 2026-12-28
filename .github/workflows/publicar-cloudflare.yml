@@ -105,7 +105,13 @@ jobs:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_CODIGO: ${{ secrets.ADMIN_CODIGO }}
           MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+          MERCADO_PAGO_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_WEBHOOK_SECRET }}
         run: node scripts/cloudflare/segredos.mjs
+      - name: Testar o Pix com a credencial de teste
+        if: steps.conta.outputs.pronta
+        env:
+          MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+        run: node scripts/cloudflare/testar-pix.mjs
       - name: Domínio
         if: steps.conta.outputs.pronta
         run: |

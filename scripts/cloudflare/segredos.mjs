@@ -10,7 +10,7 @@ const lista = wrangler(["secret", "list", "--format", "json"]);
 const existentes = new Set(JSON.parse(lista.slice(lista.indexOf("["))).map((item) => item.name));
 const segredos = {};
 if (!existentes.has("ADMIN_SESSION_SECRET")) segredos.ADMIN_SESSION_SECRET = randomBytes(48).toString("base64url");
-for (const nome of ["ADMIN_EMAIL", "ADMIN_CODIGO", "MERCADO_PAGO_ACCESS_TOKEN"]) {
+for (const nome of ["ADMIN_EMAIL", "ADMIN_CODIGO", "MERCADO_PAGO_ACCESS_TOKEN", "MERCADO_PAGO_WEBHOOK_SECRET"]) {
   const valor = (process.env[nome] ?? "").trim();
   if (valor) segredos[nome] = valor;
   else if (!existentes.has(nome)) console.log(`::notice::${nome} não foi criado nos segredos do GitHub; o recurso que depende dele continua fechado.`);
