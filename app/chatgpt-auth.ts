@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { foraDoChatGPTSites } from "../lib/hospedagem";
 
 export type ChatGPTUser = {
   userId: string;
@@ -20,6 +21,8 @@ const CALLBACK_PATH = "/callback";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
+  // Fora do ChatGPT Sites ninguém garante estes cabeçalhos: qualquer visitante poderia forjá-los.
+  if (foraDoChatGPTSites(requestHeaders.get("host"))) return null;
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);
   if (!userId || !email) return null;
@@ -45,6 +48,7 @@ export async function requireChatGPTUser(
   const user = await getChatGPTUser();
   if (user) return user;
 
+  if (foraDoChatGPTSites((await headers()).get("host"))) redirect("/acesso");
   redirect(chatGPTSignInPath(returnTo));
 }
 

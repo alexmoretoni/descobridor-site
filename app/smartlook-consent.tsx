@@ -68,12 +68,12 @@ export default function SmartlookConsent(){
  }
  if(!ready||sensitivePage())return null;
  return <>
-  {visible&&<aside data-sl="exclude" role="region" aria-label="Preferências de gravação de navegação" style={{position:'fixed',bottom:16,left:16,right:16,maxWidth:560,zIndex:2147483000,margin:'0 auto',background:'#fff',color:'#24202b',border:'1px solid #dcd5e5',borderRadius:14,padding:18,boxShadow:'0 8px 32px #0003',fontFamily:'Arial,sans-serif',fontSize:14,lineHeight:1.55}}>
+  {visible&&<aside data-sl="exclude" role="region" aria-label="Preferências de gravação de navegação" style={{position:'fixed',bottom:16,left:16,right:16,maxWidth:560,zIndex:2147483000,margin:'0 auto',background:'#fff',color:'#0b2b33',border:'1px solid #dcd5e5',borderRadius:14,padding:18,boxShadow:'0 8px 32px #0003',fontFamily:'Figtree,Arial,sans-serif',fontSize:14,lineHeight:1.55}}>
    <strong style={{fontSize:16}}>Gravação opcional de navegação</strong>
    <p style={{margin:'8px 0 14px'}}>Com sua autorização, usamos o Smartlook para entender cliques e navegação e melhorar o site. Não gravamos campos de formulários, CPF, telefone, e-mail ou dados de pagamento. Você pode recusar e continuar normalmente.</p>
    <div style={{display:'flex',flexWrap:'wrap',gap:10}}>
-    <button type="button" onClick={()=>decide('accepted')} style={{background:'#57239b',color:'#fff',padding:'10px 15px',border:0,borderRadius:8,cursor:'pointer'}}>Permitir gravação</button>
-    <button type="button" onClick={()=>decide('rejected')} style={{background:'#f2eff6',color:'#24202b',padding:'10px 15px',border:'1px solid #c9c2d0',borderRadius:8,cursor:'pointer'}}>Recusar</button>
+    <button type="button" onClick={()=>decide('accepted')} style={{background:'#0b4f5c',color:'#fff',padding:'10px 15px',border:0,borderRadius:8,cursor:'pointer'}}>Permitir gravação</button>
+    <button type="button" onClick={()=>decide('rejected')} style={{background:'#fff0c2',color:'#0b2b33',padding:'10px 15px',border:'1px solid #c9c2d0',borderRadius:8,cursor:'pointer'}}>Recusar</button>
    </div>
   </aside>}
   {!visible&&decision!==null&&<button type="button" data-sl="exclude" aria-label="Alterar preferência de gravação Smartlook" onClick={()=>setVisible(true)} style={{position:'fixed',bottom:12,left:12,zIndex:2147482000,fontSize:11,padding:'5px 8px',border:'1px solid #d5cfdd',borderRadius:8,color:'#37303d',background:'#fff',opacity:.85,cursor:'pointer'}}>Privacidade</button>}

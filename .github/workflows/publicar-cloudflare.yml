@@ -1,0 +1,64 @@
+name: Publicar na Cloudflare
+on:
+  workflow_dispatch:
+  push:
+    # O branch do pull request permite a primeira publicação antes do merge. Remover depois dela.
+    branches: [descobridor-site, claude/project-thread-vziu9k]
+permissions:
+  contents: read
+concurrency:
+  group: publicar-cloudflare
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Conferir credenciais
+        id: conta
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "pronta=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nada foi publicado: faltam os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID. Veja docs/publicar-cloudflare.md."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.conta.outputs.pronta
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.conta.outputs.pronta
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        if: steps.conta.outputs.pronta
+        with:
+          version: 11.25.0
+          run_install: false
+      - name: Instalar, testar e montar
+        if: steps.conta.outputs.pronta
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run test:regression
+          pnpm build
+      - name: Preparar o banco
+        if: steps.conta.outputs.pronta
+        run: |
+          set -euo pipefail
+          banco() { pnpm exec wrangler d1 list --json | jq -r '.[] | select(.name=="descobridor-site") | .uuid'; }
+          id="$(banco)"
+          if [[ -z "$id" ]]; then
+            pnpm exec wrangler d1 create descobridor-site
+            id="$(banco)"
+          fi
+          node scripts/cloudflare/configurar.mjs "$id"
+          pnpm exec wrangler d1 migrations apply DB --remote --config dist/server/wrangler.json
+          node scripts/cloudflare/semente.mjs "$RUNNER_TEMP/semente.sql"
+          pnpm exec wrangler d1 execute DB --remote --yes --config dist/server/wrangler.json --file "$RUNNER_TEMP/semente.sql"
+      - name: Publicar
+        if: steps.conta.outputs.pronta
+        run: pnpm exec wrangler deploy --config dist/server/wrangler.json

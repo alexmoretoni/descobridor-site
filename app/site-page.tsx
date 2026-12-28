@@ -1,5 +1,6 @@
 import PublicRuntime from './public-runtime';
 import {publicCatalog,resolveQuote} from './commerce';
+import {precosPorTipo} from './nova-versao/precos';
 import {settings,publicSettings} from './settings';
 import {renderPublicPage,publicPageStyle} from './public-render';
 import {publicTemplate} from './public-template.generated';
@@ -19,9 +20,11 @@ export function pageStructuredData(p:SitePage){const options=pageOptions(p.optio
 export default async function SitePageView({slug}:{slug:string}){
  const p=await getPage(slug);if(!p||p.status!=='published')notFound();
  const [pages,config,products]=await Promise.all([import('./pages').then(m=>m.listPages()),settings(),p.template==='packages'?publicCatalog():Promise.resolve([])]);
+ const basePrice={reportPriceCents:config.reportPriceCents};
  if(p.template==='consultation'){try{config.reportPriceCents=(await resolveQuote({queryType:p.queryType==='general'?'CPF':p.queryType,pageSlug:p.slug})).amountCents;}catch{/* Checkout displays a precise availability error. */}}
+ const precos=['home','precos'].includes(p.slug)?await precosPorTipo(basePrice):{};
  const publicPages=pages.filter(p=>p.status==='published').map(p=>({slug:p.slug,name:p.name,template:p.template}));
  const bootstrap=JSON.stringify({page:p,pages:publicPages,settings:publicSettings(config),packages:products}).replace(/</g,'\\u003c');
  const graph=pageOptions(p.options).schemaMode==='none'?null:pageStructuredData(p);
- return <><link rel="stylesheet" href={'/'+publicTemplate.cssName}/><style dangerouslySetInnerHTML={{__html:publicPageStyle(p)}}/>{graph&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(graph).replace(/</g,'\\u003c')}}/>}<div className="public-shell" dangerouslySetInnerHTML={{__html:renderPublicPage(p,pages,config,products)}}/><script dangerouslySetInnerHTML={{__html:'window.__PUBLIC_PAGE__='+bootstrap+';window.cmsPage=window.__PUBLIC_PAGE__.page;window.publicSitePages=window.__PUBLIC_PAGE__.pages;'}}/><PublicRuntime src={'/'+publicTemplate.jsName}/>{p.template==='article'&&['descobrir-cpf-pelo-nome','como-descobrir-data-de-nascimento-pelo-nome'].includes(p.slug)?<script src="/editorial-v2.js" defer />:null}</>
+ return <><link rel="stylesheet" href={'/'+publicTemplate.cssName}/><style dangerouslySetInnerHTML={{__html:publicPageStyle(p)}}/>{graph&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(graph).replace(/</g,'\\u003c')}}/>}<div className="public-shell" dangerouslySetInnerHTML={{__html:renderPublicPage(p,pages,config,products,precos)}}/><script dangerouslySetInnerHTML={{__html:'window.__PUBLIC_PAGE__='+bootstrap+';window.cmsPage=window.__PUBLIC_PAGE__.page;window.publicSitePages=window.__PUBLIC_PAGE__.pages;'}}/><PublicRuntime src={'/'+publicTemplate.jsName}/>{p.template==='article'&&['descobrir-cpf-pelo-nome','como-descobrir-data-de-nascimento-pelo-nome'].includes(p.slug)?<script src="/editorial-v2.js" defer />:null}</>
 }

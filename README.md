@@ -7,3 +7,7 @@ Site oficial do Descobridor.
 ```bash
 pnpm install
 pnpm build
+
+## Publicação
+
+Veja [docs/publicar-cloudflare.md](docs/publicar-cloudflare.md).

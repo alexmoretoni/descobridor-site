@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="title">
+  <title id="title">Lupa sobre a barra de endereço de uma página</title>
+  <rect width="1200" height="800" rx="48" fill="#e5f3e9"/>
+  <circle cx="912" cy="292" r="220" fill="#d1ebda"/>
+  <rect x="172" y="176" width="836" height="447" rx="32" fill="#b8d9c3" opacity=".55"/>
+  <rect x="148" y="146" width="836" height="447" rx="32" fill="#fff"/>
+  <path d="M148 246h836" stroke="#dcece1" stroke-width="4"/>
+  <g fill="#8db59d">
+    <circle cx="199" cy="197" r="11"/><circle cx="230" cy="197" r="11"/><circle cx="261" cy="197" r="11"/>
+  </g>
+  <rect x="312" y="174" width="607" height="47" rx="23" fill="#e7f5eb"/>
+  <rect x="340" y="194" width="251" height="7" rx="3.5" fill="#498466"/>
+  <rect x="211" y="310" width="379" height="28" rx="14" fill="#2f6e51"/>
+  <rect x="211" y="380" width="274" height="15" rx="7" fill="#b6d3bf"/>
+  <rect x="211" y="423" width="316" height="15" rx="7" fill="#b6d3bf"/>
+  <rect x="211" y="466" width="215" height="15" rx="7" fill="#b6d3bf"/>
+  <path d="m866 514 160 160" fill="none" stroke="#154b38" stroke-linecap="round" stroke-width="51"/>
+  <circle cx="777" cy="424" r="131" fill="#e5f3e9" stroke="#154b38" stroke-width="26"/>
+  <path d="m722 424 38 39 77-80" fill="none" stroke="#088252" stroke-linecap="round" stroke-linejoin="round" stroke-width="20"/>
+</svg>
