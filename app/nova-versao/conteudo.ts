@@ -62,19 +62,17 @@ const pagina=(slug:string,name:string,dados:Partial<SitePage>&Pick<SitePage,'seo
 const institucionais:SitePage[]=[
  pagina('como-funciona','Como funciona',{
   seoTitle:'Como funciona a consulta | Descobridor',
-  description:'Veja o passo a passo de uma consulta no Descobridor, quando pedir uma pesquisa assistida e o que nunca entra em um relatório.',
+  description:'Veja o passo a passo de uma consulta no Descobridor e o que nunca entra em um relatório.',
   heroTitle:'Como funciona',
-  heroDescription:'Há dois caminhos: a consulta por número, que você pede pelo site, e a pesquisa assistida, para casos que precisam de conversa.',
+  heroDescription:'Você pede pelo site, a equipe confirma a disponibilidade e só então você decide se quer contratar.',
   sections:[
-   secao('Pesquisa assistida','Para o que não se resolve com um número só. Você descreve o caso, recebe prazo e valor e decide se quer seguir.','Exemplos: certidões, matrícula de imóvel, cópia de processo público e conferência por nome completo. A equipe confirma se consegue atender antes de qualquer pagamento.'),
    secao('O que fica de fora','Dados bancários, senhas, saldos e movimentações.','Informações de saúde, religião, política ou vida íntima.','Localização, mensagens e registros de ligações.','Processos em segredo de justiça.')
   ]}),
  pagina('precos','Preços',{
   seoTitle:'Preços das consultas | Descobridor',
   description:'Confira o valor de cada consulta no Descobridor. Um preço por pedido, sem assinatura, confirmado antes da contratação.',
   heroTitle:'Um preço por consulta',
-  heroDescription:'Sem assinatura. Você confere o valor antes de contratar.',
-  sections:[secao('Precisa de certidão, matrícula de imóvel ou cópia de processo?','O valor depende do cartório ou tribunal. Descreva o caso na página de contato e a equipe informa o preço antes de você decidir.')]}),
+  heroDescription:'Sem assinatura. Você confere o valor antes de contratar.'}),
  pagina('sobre','Sobre',{
   seoTitle:'Sobre o Descobridor',
   description:'Conheça o Descobridor: atendimento para conferência cadastral, com respeito a quem consulta e a quem é consultado.',
@@ -88,8 +86,8 @@ const institucionais:SitePage[]=[
   ]}),
  pagina('contato','Contato',{
   seoTitle:'Contato | Descobridor',
-  description:'Fale com a equipe do Descobridor sobre consultas, pesquisas assistidas e atendimento para empresas.',
-  heroTitle:'Fale com a equipe',heroDescription:'Dúvidas, pesquisas assistidas e empresas com volume de consultas.'}),
+  description:'Fale com a equipe do Descobridor sobre consultas, pedidos e atendimento para empresas.',
+  heroTitle:'Fale com a equipe',heroDescription:'Dúvidas, pedidos e empresas com volume de consultas.'}),
  pagina('seus-direitos','Seus direitos sobre dados',{
   seoTitle:'Seus direitos sobre seus dados | Descobridor',
   description:'Peça acesso, correção, oposição ou exclusão dos seus dados no Descobridor, como garante a LGPD.',
