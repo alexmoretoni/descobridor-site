@@ -16,4 +16,11 @@ banco.database_name = "descobridor-site";
 banco.database_id = databaseId;
 banco.migrations_dir = "../../drizzle";
 writeFileSync(arquivo, JSON.stringify(config, null, 2));
+
+// O Workers só aceita caminhos relativos em _redirects; o worker cuida do redirecionamento de www.
+const redirects = new URL("../../dist/client/_redirects", import.meta.url);
+writeFileSync(
+  redirects,
+  readFileSync(redirects, "utf8").split("\n").filter((linha) => !/^https?:/.test(linha)).join("\n"),
+);
 console.log("Configuração pronta para publicar.");

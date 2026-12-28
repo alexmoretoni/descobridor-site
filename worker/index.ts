@@ -28,6 +28,10 @@ const worker = {
     if (!foraDoChatGPTSites(url.host)) {
       return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
     }
+    if (url.hostname.startsWith("www.")) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.href, 301);
+    }
     // O login da OpenAI não existe nesta hospedagem.
     if (/^\/(signin-with-chatgpt|signout-with-chatgpt|callback)\/?$/.test(url.pathname)) {
       return Response.redirect(new URL("/acesso", url).href, 302);
