@@ -30,6 +30,11 @@ await consultar("MX", () => resolveMx(dominio));
 await consultar("Zona na conta", async () =>
   (await api(`zones?name=${dominio}`)).map(({ status, name_servers }) => ({ status, name_servers })),
 );
+await consultar("Registros da zona", async () => {
+  const [zona] = await api(`zones?name=${dominio}`);
+  const registros = await api(`zones/${zona.id}/dns_records?per_page=100`);
+  return registros.map(({ type, name, proxied, content }) => [type, name, proxied, ["A", "AAAA", "CNAME"].includes(type) ? content : "…"].join(" "));
+});
 
 if (!DOMINIO) {
   console.log("DOMINIO está vazio: nada foi alterado.");

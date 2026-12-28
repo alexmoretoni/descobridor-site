@@ -1,6 +1,6 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
-import { semCabecalhosDeIdentidade, paraNaoIndexar, foraDoChatGPTSites, enderecoOficial } from "../lib/hospedagem";
+import { semCabecalhosDeIdentidade, comCabecalhosDoSite, foraDoChatGPTSites, enderecoOficial } from "../lib/hospedagem";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
@@ -40,7 +40,7 @@ const worker = {
       return Response.redirect(new URL("/entrar", url).href, 302);
     }
     const response = await runWithConnectorBinding(binding, () => handler.fetch(semCabecalhosDeIdentidade(request), env, ctx));
-    return paraNaoIndexar(url.host, response);
+    return comCabecalhosDoSite(url.host, response);
   },
 };
 

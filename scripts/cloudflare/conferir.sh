@@ -10,7 +10,13 @@ espera() {
 }
 
 # O certificado de um domínio novo pode levar alguns minutos.
-for _ in {1..60}; do [[ "$(codigo "$site/")" == 200 ]] && break; sleep 5; done
+# A versão anterior ainda responde em alguns servidores logo depois da publicação.
+seguidas=0
+for _ in {1..90}; do
+  if curl -sI --max-time 20 "$site/" | tr -d '\r' | grep -qi "^x-versao: ${GITHUB_SHA:-local}$"; then seguidas=$((seguidas + 1)); else seguidas=0; sleep 4; fi
+  [[ "$seguidas" -ge 10 ]] && break
+done
+if [[ "$seguidas" -lt 10 ]]; then echo "::error::A versão publicada não respondeu em $site"; exit 1; fi
 # Várias passadas, porque o limite de processamento do plano gratuito falha de forma intermitente.
 for rodada in 1 2 3 4 5; do
   for pagina in / /precos /como-funciona /contato /blog /cai-em-golpe-do-pix /privacidade /descobrir-cpf-pelo-nome /entrar /nova-senha /api/public-settings /nova-versao.css /sitemap.xml /rss.xml; do

@@ -22,10 +22,11 @@ export function semCabecalhosDeIdentidade(request: Request): Request {
 }
 
 /** Só o domínio oficial aparece nas buscas; qualquer outro endereço seria conteúdo repetido. */
-export function paraNaoIndexar(host: string, response: Response): Response {
-  if (host === new URL(siteUrl).host) return response;
+export function comCabecalhosDoSite(host: string, response: Response): Response {
   const copy = new Response(response.body, response);
-  copy.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (host !== new URL(siteUrl).host) copy.headers.set("X-Robots-Tag", "noindex, nofollow");
+  // Permite conferir se a versão recém-publicada já está em uso.
+  copy.headers.set("X-Versao", (env as unknown as Record<string, string | undefined>).VERSAO || "local");
   return copy;
 }
 
