@@ -3,6 +3,11 @@
 set -uo pipefail
 site="${1:?Uso: conferir.sh <endereço>}"
 falhas=0
+# Logo após uma troca de DNS, o servidor que roda este teste pode guardar o endereço antigo.
+if [[ -n "${IP_DIRETO:-}" ]]; then
+  nome="${site#https://}"
+  curl() { command curl --resolve "$nome:443:$IP_DIRETO" "$@"; }
+fi
 resposta="$(mktemp)"
 codigo() { curl -s -o "$resposta" -D "$resposta.cabecalhos" --max-time 20 -w '%{http_code}' "$@"; }
 espera() {
@@ -14,7 +19,7 @@ espera() {
 # O certificado de um domínio novo pode levar alguns minutos.
 # A versão anterior ainda responde em alguns servidores logo depois da publicação.
 seguidas=0
-for _ in {1..90}; do
+for _ in {1..45}; do
   if curl -sI --max-time 20 "$site/" | tr -d '\r' | grep -qi "^x-versao: ${GITHUB_SHA:-local}$"; then seguidas=$((seguidas + 1)); else seguidas=0; sleep 4; fi
   [[ "$seguidas" -ge 10 ]] && break
 done

@@ -1,6 +1,7 @@
 // Mostra a situação do domínio na conta e, quando DOMINIO está preenchido, liga o domínio ao site.
 // Não usa as rotas do wrangler: fora de um terminal, ele substitui registros DNS existentes sem perguntar.
-import { resolveNs, resolveMx, resolve4, resolveCname } from "node:dns/promises";
+import { appendFileSync } from "node:fs";
+import { Resolver, resolveNs, resolveMx, resolve4, resolveCname } from "node:dns/promises";
 
 const dominio = process.argv[2];
 const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: conta, DOMINIO, SUBSTITUIR_DNS } = process.env;
@@ -25,6 +26,15 @@ const consultar = async (nome, busca) => {
 
 await consultar("NS", () => resolveNs(dominio));
 await consultar("A", () => resolve4(dominio));
+// Responde a própria Cloudflare, sem a memória de servidores que ainda guardam o endereço antigo.
+let direto = [];
+await consultar("A direto na Cloudflare", async () => {
+  const servidor = new Resolver();
+  servidor.setServers(await resolve4("ara.ns.cloudflare.com"));
+  direto = await servidor.resolve4(dominio);
+  return direto;
+});
+if (direto[0] && process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, `IP_DIRETO=${direto[0]}\n`);
 await consultar("CNAME www", () => resolveCname(`www.${dominio}`));
 await consultar("MX", () => resolveMx(dominio));
 await consultar("Zona na conta", async () =>
